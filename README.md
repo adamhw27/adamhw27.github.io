@@ -23,12 +23,12 @@ node tests/tap.test.js
 - **GitHub Pages:** push this folder to a repo, then Settings → Pages → deploy from branch, root.
 - **Vercel:** import the repo. Framework preset "Other", no build command, output directory `.`.
 
-## Before publishing (TODOs in the code)
+## Notes
 
-1. Résumé: `assets/Resume_AdamWelsh.pdf` (the version without a phone number). Re-copy it whenever it changes, keeping that filename.
-2. Confirm with your PI before the LNIS (ASIC Hardware for a Custom FPGA Chiplet) section goes public. To hold it back, add `hidden` to `<section id="chiplet">` and to the "FPGA chiplet" block in the hero die.
-3. Headshot (optional, none is used now).
-4. OrbitalDebris public repo link, once confirmed.
+1. Résumé: `assets/Resume_AdamWelsh.pdf`. Copy the new one over it (keep the name) whenever it changes.
+2. After editing CSS or JS, bump the `?v=` number on its link in `index.html` so browsers drop the cached copy.
+3. Confirm with your PI before the LNIS (ASIC Hardware for a Custom FPGA Chiplet) section goes public. To hold it back, add `hidden` to `<section id="chiplet">` and to the "FPGA chiplet" block in the hero die.
+4. Headshot (optional, none is used now).
 
 ## Files
 
