@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Adam Welsh, digital hardware design</title>
-<meta name="description" content="Adam Welsh designs digital hardware: RTL, verification, synthesis, FPGA bring-up. Senior in Computer Engineering at the University of Utah, BS/MS, graduating May 2027.">
+<meta name="description" content="Adam Welsh designs digital hardware: RTL, verification, synthesis, FPGA bring-up. Honors senior in Computer Engineering at the University of Utah, BS/MS, graduating May 2027.">
 <meta name="author" content="Adam Welsh">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0C2A31">
 
-<!-- Social preview.
-     TODO(adam): once the site has a URL, add <meta property="og:url"> and <link rel="canonical">,
-     and make og:image an absolute URL. Most scrapers will not resolve a relative path. -->
+<!-- Social preview. -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Adam Welsh, digital hardware design">
 <meta property="og:description" content="RTL, verification, synthesis, FPGA bring-up. Four projects, with real numbers.">
-<meta property="og:image" content="assets/og-image.png">
+<meta property="og:url" content="https://adamwelsh.com/">
+<link rel="canonical" href="https://adamwelsh.com/">
+<meta property="og:image" content="https://adamwelsh.com/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -58,6 +58,7 @@
 <header class="nav" id="nav">
   <a class="nav__name" href="#top">Adam Welsh</a>
   <nav class="nav__links" aria-label="Sections">
+    <a href="#experience">Experience</a>
     <a href="#orbital">Projects</a>
     <a href="#teaching">Teaching</a>
     <a href="#toolbox">Toolbox</a>
@@ -77,13 +78,11 @@
   <section class="hero" aria-labelledby="hero-name">
     <h1 class="hero__name" id="hero-name"><span class="line"><span>Adam</span></span> <span class="line"><span>Welsh</span></span></h1>
     <p class="hero__lead">I design digital hardware: RTL, verification, synthesis, FPGA bring-up.</p>
-    <p class="hero__sub">Senior in Computer Engineering at the University of Utah. BS/MS, graduating May 2027.</p>
+    <p class="hero__sub">Honors senior in Computer Engineering at the University of Utah. BS/MS, graduating May 2027.</p>
     <ul class="pads" aria-label="Contact links">
       <li><a class="pad" href="mailto:adamhwelsh04@gmail.com">Email</a></li>
       <li><a class="pad" href="https://github.com/adamhw27" rel="me noopener">GitHub</a></li>
       <li><a class="pad" href="https://www.linkedin.com/in/adam-welsh-39489a329/" rel="me noopener">LinkedIn</a></li>
-      <!-- TODO(adam): copy your resume into the site so this link resolves:
-           cp ~/Desktop/Resume/current/Resume_AdamWelsh.pdf assets/Resume_AdamWelsh.pdf -->
       <li><a class="pad" href="assets/Resume_AdamWelsh.pdf">Résumé, PDF</a></li>
     </ul>
   </section>
@@ -113,7 +112,7 @@
             </a>
             <a href="#chiplet" class="blk blk--gold" style="--i:1">
               <rect class="blk__bg" x="340" y="80" width="180" height="95"/><rect class="blk__fill" x="340" y="80" width="180" height="95" fill="url(#p-cols)"/><rect class="blk__ln" x="340" y="80" width="180" height="95"/>
-              <text x="354" y="108">Programmer</text>
+              <text x="354" y="108">FPGA chiplet</text>
             </a>
             <a href="#matrix" class="blk blk--red" style="--i:2">
               <rect class="blk__bg" x="340" y="185" width="180" height="95"/><rect class="blk__fill" x="340" y="185" width="180" height="95" fill="url(#p-diag)"/><rect class="blk__ln" x="340" y="185" width="180" height="95"/>
@@ -195,16 +194,79 @@
   <section class="about" id="about" aria-labelledby="about-h">
     <h2 class="vh" id="about-h">About</h2>
     <!-- TODO(adam): headshot. CONTENT.md has none, and no stock photo is used. The layout works without one. -->
-    <p class="about__big">I'm a senior in Computer Engineering at the University of Utah, in the BS/MS program. I graduate in May 2027. My focus is digital design, verification, and the FPGA and ASIC frontend.</p>
+    <p class="about__big">I'm an honors senior in Computer Engineering at the University of Utah, in the BS/MS program. I graduate in May 2027. My focus is digital design, verification, and the FPGA and ASIC frontend.</p>
     <dl class="about__facts">
       <div><dt>Looking for</dt><dd>Frontend ASIC design and verification roles. I want to stay in Utah or on the West Coast.</dd></div>
       <div><dt>Based in</dt><dd>Salt Lake City. From Las Vegas.</dd></div>
-      <div><dt>Recognition</dt><dd>ECE Department Chair&rsquo;s List, three years in a row.</dd></div>
+      <div><dt>Recognition</dt><dd>ECE Chair&rsquo;s List, three years running (2024 to 2026). Dean&rsquo;s List six times. Aerospace Scholar, 2024.</dd></div>
       <div><dt>Service</dt><dd>Computer Engineering Student Advisory Committee.</dd></div>
       <div><dt>Off the bench</dt><dd>Eagle Scout. Guitar and drums. Climbing and running.</dd></div>
     </dl>
   </section>
 </div>
+
+<!-- ============================================================ EXPERIENCE -->
+<section class="exp" id="experience" aria-labelledby="exp-h">
+  <div class="wrap">
+    <div class="exp__head">
+      <h2 class="exp__title" id="exp-h">Experience</h2>
+      <a class="pad" href="assets/Resume_AdamWelsh.pdf">Full résumé, PDF</a>
+    </div>
+    <ol class="tl">
+      <li class="tl__i" style="--c: var(--gold)">
+        <p class="tl__when"><time datetime="2026-08">Aug 2026</time> to now</p>
+        <div class="tl__body">
+          <h3>Laboratory for NanoIntegrated Systems</h3>
+          <p class="tl__role">Undergraduate researcher, University of Utah</p>
+          <p>ASIC hardware for a custom FPGA chiplet. Board bring-up over a remote JTAG flow, and batch synthesis of 90+ benchmark circuits that cut 10+ hours of manual work to under 20 minutes.</p>
+          <a class="link tl__more" href="#chiplet">The chiplet work</a>
+        </div>
+      </li>
+      <li class="tl__i" style="--c: var(--ink-2)">
+        <p class="tl__when"><time datetime="2026-06">Jun</time> to <time datetime="2026-08">Aug 2026</time></p>
+        <div class="tl__body">
+          <h3>Draper Laboratory</h3>
+          <p class="tl__role">FPGA engineering intern, Cambridge, MA</p>
+          <p class="tl__quiet">The work is not public.</p>
+        </div>
+      </li>
+      <li class="tl__i" style="--c: var(--ice)">
+        <p class="tl__when"><time datetime="2025-08">Aug 2025</time> to now</p>
+        <div class="tl__body">
+          <h3>Vision Computation Lab</h3>
+          <p class="tl__role">Undergraduate researcher, University of Utah</p>
+          <p>A zero-stall AXI4-Stream centroiding pipeline for 1080p video on Zynq UltraScale+, its PL-to-PS handoff, and the detection software in bare-metal C.</p>
+        </div>
+      </li>
+      <li class="tl__i" style="--c: var(--green)">
+        <p class="tl__when"><time datetime="2024-08">Aug 2024</time> to now</p>
+        <div class="tl__body">
+          <h3>Teaching assistant</h3>
+          <p class="tl__role">University of Utah, five courses</p>
+          <p>Lab sections and seminars, from intro circuits to robotics.</p>
+          <a class="link tl__more" href="#teaching">The courses</a>
+        </div>
+      </li>
+      <li class="tl__i tl__i--edu" style="--c: var(--red)">
+        <p class="tl__when"><time datetime="2023-08">Aug 2023</time> to <time datetime="2027-05">May 2027</time></p>
+        <div class="tl__body">
+          <h3>University of Utah</h3>
+          <p class="tl__role">Honors BS/MS, Computer Engineering. <span class="num">3.96</span> GPA</p>
+          <ul class="chips" aria-label="Relevant coursework">
+            <li>Digital VLSI Design <span>in progress</span></li>
+            <li>Advanced Embedded Systems <span>graduate, in progress</span></li>
+            <li>Embedded Systems Design</li>
+            <li>Computer Design Lab</li>
+            <li>Digital System Design</li>
+            <li>Computer Organization</li>
+            <li>Computer Systems</li>
+            <li>Senior Honors Thesis</li>
+          </ul>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
 
 <!-- ============================================================ PROJECT 1: ORBITALDEBRIS -->
 <section class="proj od" id="orbital" aria-labelledby="od-h">
@@ -344,13 +406,13 @@
 <!-- ============================================================ PROJECT 2: CHIPLET FPGA PROGRAMMER -->
 <!-- TODO(adam): CONTENT.md says to confirm with your PI before LNIS work goes public.
      To hold this section back, add the attribute  hidden  to the <section> below
-     and to the "Programmer" block in the hero die. -->
+     and to the "FPGA chiplet" block in the hero die. -->
 <section class="proj pmu" id="chiplet" aria-labelledby="pmu-h">
   <div class="wrap">
     <div class="pmu__head">
       <div>
         <p class="pmu__flag"><span class="status status--wip">In progress</span></p>
-        <h2 class="pmu__title" id="pmu-h">Chiplet FPGA Programmer</h2>
+        <h2 class="pmu__title" id="pmu-h">ASIC Hardware for a Custom FPGA&nbsp;Chiplet</h2>
       </div>
       <dl class="tb">
         <div><dt>Context</dt><dd>Undergraduate research, LNIS lab, University of Utah</dd></div>
@@ -418,6 +480,7 @@
           <li class="is-done"><span class="steps__state">Done</span>Full-fabric loads and BRAM preload pass at multiple fabric sizes.</li>
           <li class="is-done"><span class="steps__state">Done</span>The synthesized PMU netlist passes the same tests.</li>
           <li class="is-wip"><span class="steps__state">In progress</span>End-to-end PicoRV32 SoC test.</li>
+          <li class="is-plan"><span class="steps__state">Not done</span>Tape-out, the final step.</li>
         </ul>
       </div>
     </div>
@@ -646,12 +709,17 @@
 <section class="teach" id="teaching" aria-labelledby="teach-h">
   <div class="wrap">
     <h2 class="vh" id="teach-h">Teaching</h2>
-    <div class="teach__marks" role="img" aria-label="Five courses. Three were lab sections.">
-      <span class="is-lab"></span><span class="is-lab"></span><span class="is-lab"></span><span></span><span></span>
+    <div class="teach__marks" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
     </div>
-    <p class="teach__big">I have been a teaching assistant for five courses. Three were lab sections. One was the ECE Junior Seminar.</p>
-    <p class="teach__key"><span class="key key--lab">Lab section</span><span class="key key--team">Course</span></p>
-    <!-- TODO(adam): course names and semesters. CONTENT.md names only the ECE Junior Seminar. -->
+    <p class="teach__big">I have been a teaching assistant for five courses since 2024. Three were lab sections.</p>
+    <ol class="courses">
+      <li><span class="num">ECE 1240</span>Intro to Circuits, lecture</li>
+      <li><span class="num">ECE 1040/1245</span>Intro to Circuits Lab</li>
+      <li><span class="num">ECE 1900</span>Intro to ECE seminar</li>
+      <li><span class="num">ECE 3610</span>Robotics and Cyber-Physical Systems</li>
+      <li><span class="num">ECE 3991</span>CE Junior Seminar</li>
+    </ol>
   </div>
 </section>
 

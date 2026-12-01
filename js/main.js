@@ -72,7 +72,6 @@
 
     var mid = window.innerHeight * .35, on = -1;
     sections.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < mid) on = i; });
-    if (on === 0 && $('#teaching').getBoundingClientRect().top < mid) on = 1;
     navLinks.forEach(function (a, i) { a.classList.toggle('is-on', i === on); });
   }
   addEventListener('scroll', onScroll, { passive: true });

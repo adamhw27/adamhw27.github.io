@@ -25,12 +25,10 @@ node tests/tap.test.js
 
 ## Before publishing (TODOs in the code)
 
-1. Résumé: `cp ~/Desktop/Resume/current/Resume_AdamWelsh.pdf assets/Resume_AdamWelsh.pdf`
-2. Confirm with your PI before the LNIS (Chiplet FPGA Programmer) section goes public. To hold it back, add `hidden` to `<section id="chiplet">` and to the "Programmer" block in the hero die.
-3. Once there is a URL: add `og:url` and `<link rel="canonical">`, and make `og:image` absolute.
-4. Headshot (optional, none is used now).
-5. TA course names and semesters (only the ECE Junior Seminar is named).
-6. OrbitalDebris public repo link, once confirmed.
+1. Résumé: `assets/Resume_AdamWelsh.pdf` (the version without a phone number). Re-copy it whenever it changes, keeping that filename.
+2. Confirm with your PI before the LNIS (ASIC Hardware for a Custom FPGA Chiplet) section goes public. To hold it back, add `hidden` to `<section id="chiplet">` and to the "FPGA chiplet" block in the hero die.
+3. Headshot (optional, none is used now).
+4. OrbitalDebris public repo link, once confirmed.
 
 ## Files
 

@@ -17,7 +17,7 @@ The two themes are the two rooms a mask lives in:
 | Deep field | `#081F25` | `#E6D588` |
 | Ink | `#F2EBD9` bone | `#0E2A31` petrol |
 | OrbitalDebris layer, dots | `#86D8E8` ice | `#0C6A8A` |
-| Chiplet programmer layer, columns | `#EDB94C` gold | `#8F5A00` |
+| FPGA chiplet layer, columns | `#EDB94C` gold | `#8F5A00` |
 | LED matrix layer, diagonal hatch | `#F4694C` rubylith | `#BF2E1A` |
 | GFlipFlops layer, scanlines | `#9FE08A` phosphor | `#1F6F38` |
 
@@ -36,7 +36,7 @@ All three are self-hosted variable fonts. No Inter, no system stack.
 1. **Hero.** Name at poster scale. The die on the right is the navigation. Load sequence: pads, then blocks placed, then routes drawn.
 2. **About.** One large paragraph beside the die while it explodes into layers.
 3. **OrbitalDebris.** Full-bleed video frame with a raster line labelling blobs in one pass (marked as an illustration). Numbered pipeline, because it is a real sequence. Results as a timing diagram of the 33.3 ms frame budget, drawn to scale.
-4. **Chiplet FPGA Programmer.** An engineering drawing sheet with zone marks. Fabric columns load one at a time, then clear. Status flag: in progress.
+4. **ASIC Hardware for a Custom FPGA Chiplet.** An engineering drawing sheet with zone marks. Fabric columns load one at a time, then clear. Status flag: in progress. Tape-out shown as the final step, not done.
 5. **JTAG LED matrix.** The jewel: a steppable 1149.1 TAP wired to a 7x7 grid, with live waveforms. Flow tracker shows place and route and tape-out as not done.
 6. **GFlipFlops.** Heavy soft type, a pixel "VGA" sketch of the beat visualiser, and a floorplan that shows what was mine, mine in part (control FSM, ALU tests, parts of the datapath and register file), team, or never integrated.
 7. **Teaching.** One sentence, five marks.
