@@ -280,7 +280,7 @@
         <div><dt>Status</dt><dd><span class="status status--done">All five blocks run on the board</span></dd></div>
         <div><dt>Target</dt><dd>Digilent Genesys ZU, Zynq UltraScale+ XCZU5EV</dd></div>
         <div><dt>Tools</dt><dd>Vivado/Vitis 2025.2, SystemVerilog, bare-metal C on the ARM Cortex-A53, Verilator, Python golden models</dd></div>
-        <!-- TODO(adam): public repo link. CONTENT.md says not to link anything until confirmed. -->
+        <div><dt>Repo</dt><dd><a class="link" href="https://github.com/AntonBold/OrbitalDebris" rel="noopener">github.com/AntonBold/OrbitalDebris</a></dd></div>
       </dl>
     </div>
   </div>
@@ -638,18 +638,11 @@
       </div>
 
       <figure class="crt">
-        <div class="crt__screen" aria-hidden="true">
-          <div class="beat">
-            <div class="beat__arrow">
-              <svg viewBox="0 0 9 9" shape-rendering="crispEdges"><path d="M3 0h3v4h2v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4h2z"/></svg>
-            </div>
-            <div class="beat__row">
-              <span style="--b:0"></span><span style="--b:1"></span><span style="--b:2"></span><span style="--b:3"></span>
-              <span style="--b:4"></span><span style="--b:5"></span><span style="--b:6"></span><span style="--b:7"></span>
-            </div>
-          </div>
+        <div class="crt__screen">
+          <div class="seq" id="seq" role="group" aria-label="Beat grid: 4 rows of 16 beats. Each button turns one beat on or off."></div>
+          <button class="seq__play" id="seq-play" type="button" aria-pressed="false">Pause</button>
         </div>
-        <figcaption class="cap">A sketch of the final demo's idea: an arrow stepping across beat markers in time. Not a capture of the real output.</figcaption>
+        <figcaption class="cap">A sketch of the final demo's idea: four rows of 16 beats you can switch on or off, with an arrow stepping across in time. Tap a square to try it. Not a capture of the real output.</figcaption>
       </figure>
     </div>
 

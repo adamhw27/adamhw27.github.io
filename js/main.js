@@ -73,6 +73,14 @@
       if (dieCap) dieCap.textContent = p > .55 ? 'Pads, routing, blocks, substrate. Pick a block.' : 'This die is the site map. Pick a block.';
       var r = od.getBoundingClientRect();
       odTitle.style.setProperty('--px', (clamp(-r.top / 8, -60, 60)).toFixed(1));
+    } else if (!reduce.matches) {
+      /* phones: the die opens as it scrolls up past the middle of the screen */
+      var dr = die.getBoundingClientRect(), vh = window.innerHeight;
+      var q = clamp((vh * .78 - dr.top) / (vh * .5), 0, 1);
+      q = q * q * (3 - 2 * q);
+      die.style.setProperty('--p', q.toFixed(4));
+      if (dieCap) dieCap.textContent = q > .55 ? 'Pads, routing, blocks, substrate. Pick a block.' : 'This die is the site map. Pick a block.';
+      odTitle.style.setProperty('--px', 0);
     } else {
       die.style.setProperty('--p', 0);
       odTitle.style.setProperty('--px', 0);
@@ -235,6 +243,45 @@
     var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(size, 120); });
     if (document.fonts) document.fonts.ready.then(size);
     size();
+  })();
+
+  /* ====================================================== BEAT GRID */
+  (function seq() {
+    var root = $('#seq'), btn = $('#seq-play'); if (!root) return;
+    /* 4 rows x 16 beats, a simple starting groove */
+    var PAT = ['x...x...x...x...', '....x.......x...', 'x.x.x.x.x.x.x.x.', '..x....x..x...x.'];
+    /* one arrow slot per column, so the arrow sits exactly over its beat */
+    var arrows = [];
+    for (var a = 0; a < 16; a++) {
+      var sl = document.createElement('span'); sl.className = 'seq__arrow'; sl.setAttribute('aria-hidden', 'true');
+      sl.innerHTML = '<svg viewBox="0 0 9 9" shape-rendering="crispEdges"><path d="M3 0h3v4h2v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4h2z"/></svg>';
+      root.appendChild(sl); arrows.push(sl);
+    }
+    var cells = [];
+    for (var r = 0; r < 4; r++) for (var c = 0; c < 16; c++) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'seq__c'; b.dataset.c = c;
+      b.setAttribute('aria-label', 'Row ' + (r + 1) + ', beat ' + (c + 1));
+      b.setAttribute('aria-pressed', PAT[r][c] === 'x' ? 'true' : 'false');
+      root.appendChild(b); cells.push(b);
+    }
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('.seq__c'); if (!b) return;
+      b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+    });
+    var step = 0, timer = null, visible = false, paused = false;
+    function show() {
+      for (var a = 0; a < 16; a++) arrows[a].classList.toggle('is-now', a === step);
+      for (var i = 0; i < cells.length; i++) cells[i].classList.toggle('is-now', +cells[i].dataset.c === step);
+    }
+    function tick() { step = (step + 1) % 16; show(); }
+    function start() { if (timer || paused || !visible || document.hidden) return; timer = setInterval(tick, 180); }
+    function stop() { clearInterval(timer); timer = null; }
+    function sync() { btn.setAttribute('aria-pressed', paused ? 'true' : 'false'); btn.textContent = paused ? 'Play' : 'Pause'; btn.setAttribute('aria-label', paused ? 'Play the beat grid' : 'Pause the beat grid'); }
+    btn.addEventListener('click', function () { paused = !paused; sync(); paused ? stop() : start(); });
+    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; visible ? start() : stop(); }).observe(root);
+    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+    sync(); show();
   })();
 
   /* ===================================================== THE TAP DEMO */
