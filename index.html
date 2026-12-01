@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adam Welsh, digital hardware design</title>
+<meta name="description" content="Adam Welsh designs digital hardware: RTL, verification, synthesis, FPGA bring-up. Senior in Computer Engineering at the University of Utah, BS/MS, graduating May 2027.">
+<meta name="author" content="Adam Welsh">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0C2A31">
+
+<!-- Social preview.
+     TODO(adam): once the site has a URL, add <meta property="og:url"> and <link rel="canonical">,
+     and make og:image an absolute URL. Most scrapers will not resolve a relative path. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Adam Welsh, digital hardware design">
+<meta property="og:description" content="RTL, verification, synthesis, FPGA bring-up. Four projects, with real numbers.">
+<meta property="og:image" content="assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/martian-mono-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+<script>
+/* Set the theme before first paint. Saved choice wins, then the OS setting. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('aw-theme'); } catch (e) {}
+  if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  var d = document.documentElement;
+  d.setAttribute('data-theme', t);
+  d.classList.add('js');
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute('content', t === 'light' ? '#F0E2A0' : '#0C2A31');
+})();
+</script>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Shared fill patterns. One per layer, like a layout editor. -->
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="p-dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.15" class="f-ice"/></pattern>
+    <pattern id="p-cols" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M1.5 0V6" class="s-gold"/></pattern>
+    <pattern id="p-diag" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M1 0V7" class="s-red"/></pattern>
+    <pattern id="p-scan" width="6" height="5" patternUnits="userSpaceOnUse"><path d="M0 1.5H6" class="s-green"/></pattern>
+    <pattern id="p-ink" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><path d="M1 0V9" class="s-ink"/></pattern>
+    <pattern id="p-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" class="s-grid"/></pattern>
+  </defs>
+</svg>
+
+<header class="nav" id="nav">
+  <a class="nav__name" href="#top">Adam Welsh</a>
+  <nav class="nav__links" aria-label="Sections">
+    <a href="#orbital">Projects</a>
+    <a href="#teaching">Teaching</a>
+    <a href="#toolbox">Toolbox</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <button class="theme" id="theme" type="button" aria-label="Switch theme">
+    <span class="theme__icon" aria-hidden="true"></span>
+    <span class="theme__label" data-dark="Dark field" data-light="Yellow room"></span>
+  </button>
+</header>
+
+<main id="main">
+
+<!-- ============================================================ HERO + ABOUT -->
+<div class="top wrap" id="top">
+
+  <section class="hero" aria-labelledby="hero-name">
+    <h1 class="hero__name" id="hero-name"><span class="line"><span>Adam</span></span> <span class="line"><span>Welsh</span></span></h1>
+    <p class="hero__lead">I design digital hardware: RTL, verification, synthesis, FPGA bring-up.</p>
+    <p class="hero__sub">Senior in Computer Engineering at the University of Utah. BS/MS, graduating May 2027.</p>
+    <ul class="pads" aria-label="Contact links">
+      <li><a class="pad" href="mailto:adamhwelsh04@gmail.com">Email</a></li>
+      <li><a class="pad" href="https://github.com/adamhw27" rel="me noopener">GitHub</a></li>
+      <li><a class="pad" href="https://www.linkedin.com/in/adam-welsh-39489a329/" rel="me noopener">LinkedIn</a></li>
+      <!-- TODO(adam): copy your resume into the site so this link resolves:
+           cp ~/Desktop/Resume/current/Resume_AdamWelsh.pdf assets/Resume_AdamWelsh.pdf -->
+      <li><a class="pad" href="assets/Resume_AdamWelsh.pdf">Résumé, PDF</a></li>
+    </ul>
+  </section>
+
+  <aside class="diecol" aria-label="Site map drawn as a chip floorplan">
+    <div class="diecol__pin">
+      <div class="die" id="die">
+        <div class="die__stack">
+          <div class="die__shadow" aria-hidden="true"></div>
+
+          <!-- layer 0: substrate -->
+          <svg class="die__layer die__layer--sub" style="--z:0" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
+            <rect class="sub" x="4" y="4" width="592" height="592" rx="7"/>
+            <rect x="4" y="4" width="592" height="592" rx="7" fill="url(#p-grid)"/>
+            <rect class="seal" x="54" y="54" width="492" height="492"/>
+            <rect class="seal" x="60" y="60" width="480" height="480"/>
+            <path class="fid" d="M18 26h16M26 18v16 M566 26h16M574 18v16 M18 574h16M26 566v16 M566 574h16M574 566v16"/>
+            <text class="die__sig" x="82" y="536">A. WELSH</text>
+            <text class="die__tag" x="12" y="-10">substrate</text>
+          </svg>
+
+          <!-- layer 1: blocks. These are the links. -->
+          <svg class="die__layer die__layer--blk" style="--z:1" viewBox="0 0 600 600" role="group" aria-label="Sections">
+            <a href="#orbital" class="blk blk--ice" style="--i:0">
+              <rect class="blk__bg" x="80" y="80" width="250" height="200"/><rect class="blk__fill" x="80" y="80" width="250" height="200" fill="url(#p-dots)"/><rect class="blk__ln" x="80" y="80" width="250" height="200"/>
+              <text x="94" y="108">OrbitalDebris</text>
+            </a>
+            <a href="#chiplet" class="blk blk--gold" style="--i:1">
+              <rect class="blk__bg" x="340" y="80" width="180" height="95"/><rect class="blk__fill" x="340" y="80" width="180" height="95" fill="url(#p-cols)"/><rect class="blk__ln" x="340" y="80" width="180" height="95"/>
+              <text x="354" y="108">Programmer</text>
+            </a>
+            <a href="#matrix" class="blk blk--red" style="--i:2">
+              <rect class="blk__bg" x="340" y="185" width="180" height="95"/><rect class="blk__fill" x="340" y="185" width="180" height="95" fill="url(#p-diag)"/><rect class="blk__ln" x="340" y="185" width="180" height="95"/>
+              <text x="354" y="213">LED matrix</text>
+            </a>
+            <a href="#gflipflops" class="blk blk--green" style="--i:3">
+              <rect class="blk__bg" x="80" y="290" width="180" height="140"/><rect class="blk__fill" x="80" y="290" width="180" height="140" fill="url(#p-scan)"/><rect class="blk__ln" x="80" y="290" width="180" height="140"/>
+              <text x="94" y="318">GFlipFlops</text>
+            </a>
+            <a href="#teaching" class="blk blk--ink" style="--i:4">
+              <rect class="blk__bg" x="270" y="290" width="130" height="140"/><rect class="blk__fill" x="270" y="290" width="130" height="140" fill="url(#p-ink)"/><rect class="blk__ln" x="270" y="290" width="130" height="140"/>
+              <text x="284" y="318">Teaching</text>
+            </a>
+            <a href="#toolbox" class="blk blk--ink" style="--i:5">
+              <rect class="blk__bg" x="410" y="290" width="110" height="140"/><rect class="blk__fill" x="410" y="290" width="110" height="140" fill="url(#p-ink)"/><rect class="blk__ln" x="410" y="290" width="110" height="140"/>
+              <text x="424" y="318">Toolbox</text>
+            </a>
+            <a href="#about" class="blk blk--ink" style="--i:6">
+              <rect class="blk__bg" x="80" y="440" width="180" height="80"/><rect class="blk__fill" x="80" y="440" width="180" height="80" fill="url(#p-ink)"/><rect class="blk__ln" x="80" y="440" width="180" height="80"/>
+              <text x="94" y="468">About</text>
+            </a>
+            <a href="#contact" class="blk blk--ink" style="--i:7">
+              <rect class="blk__bg" x="270" y="440" width="250" height="80"/><rect class="blk__fill" x="270" y="440" width="250" height="80" fill="url(#p-ink)"/><rect class="blk__ln" x="270" y="440" width="250" height="80"/>
+              <text x="284" y="468">Contact</text>
+            </a>
+            <text class="die__tag" x="12" y="-10">blocks</text>
+          </svg>
+
+          <!-- layer 2: routing -->
+          <svg class="die__layer die__layer--rte" style="--z:2" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
+            <g class="rte">
+              <path pathLength="1" d="M115 40V64H150V80"/>
+              <path pathLength="1" d="M189 40V80"/>
+              <path pathLength="1" d="M263 40V58H300V80"/>
+              <path pathLength="1" d="M337 40V62H335V285H265V435"/>
+              <path pathLength="1" d="M411 40V80"/>
+              <path pathLength="1" d="M485 40V66H500V80"/>
+              <path pathLength="1" d="M560 152H520"/>
+              <path pathLength="1" d="M560 226H520"/>
+              <path pathLength="1" d="M560 337H520"/>
+              <path pathLength="1" d="M560 485H520"/>
+              <path pathLength="1" d="M40 115H80"/>
+              <path pathLength="1" d="M40 189H80"/>
+              <path pathLength="1" d="M40 337H80"/>
+              <path pathLength="1" d="M40 263H66V285H330"/>
+              <path pathLength="1" d="M40 485H80"/>
+              <path pathLength="1" d="M152 560V520"/>
+              <path pathLength="1" d="M300 560V520"/>
+              <path pathLength="1" d="M374 560V540H405V435H520"/>
+              <path pathLength="1" d="M448 560V520"/>
+              <path pathLength="1" class="rte--hot" d="M226 40V70H335"/>
+              <path pathLength="1" class="rte--hot" d="M560 411H535V285H340"/>
+              <path pathLength="1" class="rte--hot" d="M40 411H70V435H260"/>
+            </g>
+            <g class="via">
+              <rect x="147" y="77" width="6" height="6"/><rect x="186" y="77" width="6" height="6"/><rect x="297" y="77" width="6" height="6"/>
+              <rect x="408" y="77" width="6" height="6"/><rect x="497" y="77" width="6" height="6"/><rect x="262" y="432" width="6" height="6"/>
+              <rect x="517" y="149" width="6" height="6"/><rect x="517" y="223" width="6" height="6"/><rect x="517" y="334" width="6" height="6"/><rect x="517" y="482" width="6" height="6"/>
+              <rect x="77" y="112" width="6" height="6"/><rect x="77" y="186" width="6" height="6"/><rect x="77" y="334" width="6" height="6"/><rect x="77" y="482" width="6" height="6"/>
+              <rect x="149" y="517" width="6" height="6"/><rect x="297" y="517" width="6" height="6"/><rect x="445" y="517" width="6" height="6"/>
+              <rect x="332" y="67" width="6" height="6"/><rect x="337" y="282" width="6" height="6"/><rect x="257" y="432" width="6" height="6"/><rect x="327" y="282" width="6" height="6"/><rect x="517" y="432" width="6" height="6"/>
+            </g>
+            <text class="die__tag" x="12" y="-10">routing</text>
+          </svg>
+
+          <!-- layer 3: pad ring -->
+          <svg class="die__layer die__layer--pad" style="--z:3" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
+            <g class="padring">
+              <path d="M70 32H530"/><path d="M568 70V530"/><path d="M530 568H70"/><path d="M32 530V70"/>
+            </g>
+            <text class="die__tag" x="12" y="-10">pads</text>
+          </svg>
+        </div>
+      </div>
+      <p class="diecol__cap">This die is the site map. Pick a block.</p>
+    </div>
+  </aside>
+
+  <section class="about" id="about" aria-labelledby="about-h">
+    <h2 class="vh" id="about-h">About</h2>
+    <!-- TODO(adam): headshot. CONTENT.md has none, and no stock photo is used. The layout works without one. -->
+    <p class="about__big">I'm a senior in Computer Engineering at the University of Utah, in the BS/MS program. I graduate in May 2027. My focus is digital design, verification, and the FPGA and ASIC frontend.</p>
+    <dl class="about__facts">
+      <div><dt>Looking for</dt><dd>Frontend ASIC design and verification roles. I want to stay in Utah or on the West Coast.</dd></div>
+      <div><dt>Based in</dt><dd>Salt Lake City. From Las Vegas.</dd></div>
+      <div><dt>Recognition</dt><dd>ECE Department Chair&rsquo;s List, three years in a row.</dd></div>
+      <div><dt>Service</dt><dd>Computer Engineering Student Advisory Committee.</dd></div>
+      <div><dt>Off the bench</dt><dd>Eagle Scout. Guitar and drums. Climbing and running.</dd></div>
+    </dl>
+  </section>
+</div>
+
+<!-- ============================================================ PROJECT 1: ORBITALDEBRIS -->
+<section class="proj od" id="orbital" aria-labelledby="od-h">
+  <div class="wrap">
+    <h2 class="od__title" id="od-h">OrbitalDebris</h2>
+    <div class="od__intro">
+      <p class="lead">An FPGA pipeline that detects and tracks orbital debris in 1080p30 video.</p>
+      <dl class="tb">
+        <div><dt>Context</dt><dd>Capstone, team of 3</dd></div>
+        <div><dt>Status</dt><dd><span class="status status--done">All five blocks run on the board</span></dd></div>
+        <div><dt>Target</dt><dd>Digilent Genesys ZU, Zynq UltraScale+ XCZU5EV</dd></div>
+        <div><dt>Tools</dt><dd>Vivado/Vitis 2025.2, SystemVerilog, bare-metal C on the ARM Cortex-A53, Verilator, Python golden models</dd></div>
+        <!-- TODO(adam): public repo link. CONTENT.md says not to link anything until confirmed. -->
+      </dl>
+    </div>
+  </div>
+
+  <figure class="frame">
+    <div class="frame__screen">
+      <canvas id="sky" aria-hidden="true"></canvas>
+      <span class="frame__corner frame__corner--tl" aria-hidden="true"></span><span class="frame__corner frame__corner--tr" aria-hidden="true"></span>
+      <span class="frame__corner frame__corner--bl" aria-hidden="true"></span><span class="frame__corner frame__corner--br" aria-hidden="true"></span>
+    </div>
+    <figcaption class="wrap cap">Illustration, not capture data. A raster line crosses the frame once. Bright pixels are binarised, labelled, and summed into centroids in that single pass.</figcaption>
+  </figure>
+
+  <div class="wrap">
+    <h3 class="h3">The pipeline</h3>
+    <ol class="pipe">
+      <li class="pipe__s pipe__s--mate">
+        <span class="pipe__n" aria-hidden="true">1</span>
+        <h4>HDMI capture</h4>
+        <p>RX and video PHY.</p>
+        <p class="pipe__who">Built by Anthony Bolda</p>
+      </li>
+      <li class="pipe__s">
+        <span class="pipe__n" aria-hidden="true">2</span>
+        <h4>Binarise, label, centroid</h4>
+        <p>Single-pass connected-component labelling with centroid accumulation, in the PL. Verified against the golden model.</p>
+        <p class="pipe__who">Mine</p>
+      </li>
+      <li class="pipe__s">
+        <span class="pipe__n" aria-hidden="true">3</span>
+        <h4>PL-to-PS handoff</h4>
+        <p>BRAM and an interrupt.</p>
+        <p class="pipe__who">Mine</p>
+      </li>
+      <li class="pipe__s">
+        <span class="pipe__n" aria-hidden="true">4</span>
+        <h4>Classification</h4>
+        <p>Hungarian and GESD, on the PS. Matches the MATLAB baseline.</p>
+        <p class="pipe__who">Mine</p>
+      </li>
+      <li class="pipe__s">
+        <span class="pipe__n" aria-hidden="true">5</span>
+        <h4>Tracking and telemetry</h4>
+        <p>Tracks out over UART.</p>
+        <p class="pipe__who">Mine</p>
+      </li>
+    </ol>
+
+    <div class="od__split">
+      <div class="od__built">
+        <h3 class="h3">What I built</h3>
+        <ul class="plain">
+          <li>The centroiding hardware and its verification setup.</li>
+          <li>The block design and board bring-up scripts.</li>
+          <li>All ARM software: classifier, tracker, telemetry, timing.</li>
+          <li>The evaluation: accuracy against MATLAB, timing, resource and power reports.</li>
+        </ul>
+      </div>
+
+      <figure class="scope" aria-labelledby="scope-cap">
+        <figcaption id="scope-cap">
+          <h3 class="h3">Why the centroiding is in hardware</h3>
+          <p>In software on the A53 it takes 30.2&nbsp;ms per frame. At 30 frames a second that is 91% of the budget, before classification or tracking has started.</p>
+        </figcaption>
+        <div class="scope__plot" role="img" aria-label="Timing diagram to scale. One frame is 33.3 milliseconds. Software centroiding fills 30.2 milliseconds of it, leaving 3.1 milliseconds.">
+          <div class="scope__row">
+            <span class="scope__sig">frame</span>
+            <div class="scope__lane"><div class="bus"><span>one frame at 30 fps, 33.3 ms</span></div></div>
+          </div>
+          <div class="scope__row">
+            <span class="scope__sig">sw_centroid</span>
+            <div class="scope__lane"><div class="pulse" style="--w:90.6%"><span>30.2 ms</span></div></div>
+          </div>
+          <div class="scope__row">
+            <span class="scope__sig">remaining</span>
+            <div class="scope__lane"><div class="pulse pulse--rest" style="--x:90.6%;--w:9.4%"><span>3.1 ms</span></div></div>
+          </div>
+          <div class="scope__axis" aria-hidden="true">
+            <span style="--x:0%">0</span><span style="--x:30.03%">10</span><span style="--x:60.06%">20</span><span style="--x:100%">33.3 ms</span>
+          </div>
+        </div>
+      </figure>
+    </div>
+
+    <h3 class="h3 h3--run">Measured on Run 9: 1080p30, 12.4 minutes</h3>
+    <div class="meas">
+      <figure class="m m--acc">
+        <figcaption>Detection</figcaption>
+        <div class="strip" style="--v:97.5%" role="img" aria-label="True positive rate 0.975"></div>
+        <p class="m__row"><span class="num">0.975</span> true positive rate</p>
+        <div class="strip" style="--v:99.1%" role="img" aria-label="True negative rate 0.991"></div>
+        <p class="m__row"><span class="num">0.991</span> true negative rate</p>
+        <div class="strip" style="--v:95.9%" role="img" aria-label="95.9 percent of observations tagged with a track"></div>
+        <p class="m__row"><span class="num">95.9%</span> of observations tagged with a track</p>
+      </figure>
+
+      <figure class="m m--area">
+        <figcaption>Centroiding block, in the fabric</figcaption>
+        <div class="area" role="img" aria-label="The block uses 3.8 percent of the device, drawn to scale by area">
+          <span class="area__blk"></span>
+        </div>
+        <p class="m__row"><span class="num">4,468</span> LUTs, 3.8% of the device</p>
+        <p class="m__row"><span class="num">34 mW</span> approximately</p>
+      </figure>
+
+      <figure class="m m--slack">
+        <figcaption>Timing</figcaption>
+        <div class="slack" role="img" aria-label="Clock period 13.33 nanoseconds at 75 megahertz, with 1.5 nanoseconds of slack on the worst path, drawn to scale">
+          <span class="slack__path"></span><span class="slack__free"></span>
+        </div>
+        <p class="m__row"><span class="num">+1.5 ns</span> worst negative slack</p>
+        <p class="m__row"><span class="num">75 MHz</span> timing met, 13.33&nbsp;ns period</p>
+      </figure>
+
+      <figure class="m m--limit">
+        <figcaption><span class="status status--open">Known limit</span></figcaption>
+        <div class="strip strip--drop" style="--v:7.3%" role="img" aria-label="7.3 percent of frames dropped"></div>
+        <p class="m__row"><span class="num">7.3%</span> of frames drop in busy scenes, because classification runs too long.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PROJECT 2: CHIPLET FPGA PROGRAMMER -->
+<!-- TODO(adam): CONTENT.md says to confirm with your PI before LNIS work goes public.
+     To hold this section back, add the attribute  hidden  to the <section> below
+     and to the "Programmer" block in the hero die. -->
+<section class="proj pmu" id="chiplet" aria-labelledby="pmu-h">
+  <div class="wrap">
+    <div class="pmu__head">
+      <div>
+        <p class="pmu__flag"><span class="status status--wip">In progress</span></p>
+        <h2 class="pmu__title" id="pmu-h">Chiplet FPGA Programmer</h2>
+      </div>
+      <dl class="tb">
+        <div><dt>Context</dt><dd>Undergraduate research, LNIS lab, University of Utah</dd></div>
+        <div><dt>My part</dt><dd>The Programming Management Unit (PMU)</dd></div>
+        <div><dt>Tools</dt><dd>Verilog/SystemVerilog, Questa/ModelSim, Verilator, Synopsys DC, OpenFPGA, Python</dd></div>
+        <div><dt>Planned board</dt><dd>Trenz Zynq UltraScale+</dd></div>
+        <div><dt>Repo</dt><dd>Private</dd></div>
+      </dl>
+    </div>
+    <div class="pmu__lead">
+      <p class="lead">The goal is a custom embedded-FPGA chiplet that can host a RISC-V core (PicoRV32) inside a chiplet-based SoC, programmed over standard JTAG.</p>
+      <p class="lead lead--2">I own the PMU. It is the JTAG-to-fabric programmer.</p>
+    </div>
+
+    <figure class="sheet">
+      <div class="sheet__zones sheet__zones--t" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+      <div class="sheet__zones sheet__zones--l" aria-hidden="true"><span>A</span><span>B</span></div>
+      <div class="bd">
+        <ul class="bd__pins" aria-label="JTAG pins">
+          <li>TCK</li><li>TMS</li><li>TDI</li><li>TDO</li>
+        </ul>
+        <span class="wire" aria-hidden="true"></span>
+        <div class="bd__pmu">
+          <p class="bd__name">Programming Management Unit</p>
+          <div class="bd__chain">
+            <div class="bd__b"><strong>IEEE 1149.1 TAP</strong><span>tck domain</span></div>
+            <span class="wire" aria-hidden="true"></span>
+            <div class="bd__b bd__b--fifo"><strong>CDC FIFO</strong><span class="fifo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+            <span class="wire" aria-hidden="true"></span>
+            <div class="bd__fan">
+              <div class="bd__b"><strong>Gated column clocks</strong><span>one per column</span></div>
+              <div class="bd__b"><strong>BRAM preload</strong></div>
+              <div class="bd__b"><strong>Reset-clear</strong></div>
+            </div>
+          </div>
+        </div>
+        <span class="wire" aria-hidden="true"></span>
+        <div class="bd__fab">
+          <p class="bd__name">eFPGA fabric</p>
+          <div class="fab" aria-hidden="true">
+            <!-- 8 columns x 6 rows. Illustrative size only. -->
+            <span class="fab__c" style="--c:0"></span><span class="fab__c" style="--c:1"></span><span class="fab__c" style="--c:2"></span><span class="fab__c" style="--c:3"></span>
+            <span class="fab__c" style="--c:4"></span><span class="fab__c" style="--c:5"></span><span class="fab__c" style="--c:6"></span><span class="fab__c" style="--c:7"></span>
+          </div>
+          <div class="bram" aria-hidden="true"><span>BRAM</span></div>
+        </div>
+      </div>
+      <figcaption class="cap">Simplified block diagram. Configuration loads one column at a time, then the BRAM is preloaded. Reset clears the fabric. The grid size here is illustrative.</figcaption>
+    </figure>
+
+    <div class="pmu__cols">
+      <div>
+        <h3 class="h3">Verification I built</h3>
+        <ul class="plain">
+          <li>Unit testbenches with mutation testing.</li>
+          <li>Full-fabric tests that check every configuration flop.</li>
+          <li>A bitstream assembler and converters.</li>
+          <li>A parameterized flow for new fabric sizes and SoCs.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="h3">Where it stands</h3>
+        <ul class="steps">
+          <li class="is-done"><span class="steps__state">Done</span>RTL complete and synthesized.</li>
+          <li class="is-done"><span class="steps__state">Done</span>Full-fabric loads and BRAM preload pass at multiple fabric sizes.</li>
+          <li class="is-done"><span class="steps__state">Done</span>The synthesized PMU netlist passes the same tests.</li>
+          <li class="is-wip"><span class="steps__state">In progress</span>End-to-end PicoRV32 SoC test.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PROJECT 3: JTAG LED MATRIX -->
+<section class="proj led" id="matrix" aria-labelledby="led-h">
+  <div class="wrap">
+    <div class="led__head">
+      <h2 class="led__title" id="led-h">JTAG-Controlled LED Matrix Programmer</h2>
+      <div class="led__side">
+        <p class="lead">A JTAG port loads a 7x7 grid of configuration flip-flops that drive 49 LEDs. It mimics how a custom FPGA loads its configuration through parallel scan chains.</p>
+        <dl class="tb">
+          <div><dt>Context</dt><dd>ECE 5710 Digital VLSI final project, solo</dd></div>
+          <div><dt>Scope</dt><dd>Chip level, 180&nbsp;nm standard-cell flow</dd></div>
+          <div><dt>Tools</dt><dd>Verilog/SystemVerilog, Questa, Cadence Genus</dd></div>
+          <div><dt>Repo</dt><dd>Private</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <ol class="flow" aria-label="Flow status">
+      <li class="is-done"><span class="flow__dot" aria-hidden="true"></span><strong>RTL</strong><span class="flow__state">Done</span></li>
+      <li class="is-done"><span class="flow__dot" aria-hidden="true"></span><strong>Chip testbench</strong><span class="flow__state">Done. Self-checking, 433 checks, 0 errors</span></li>
+      <li class="is-done"><span class="flow__dot" aria-hidden="true"></span><strong>Synthesis</strong><span class="flow__state">Done. Timing met</span></li>
+      <li class="is-done"><span class="flow__dot" aria-hidden="true"></span><strong>Gate-level simulation</strong><span class="flow__state">Done. Zero delay and SDF, 400 checks, 0 errors</span></li>
+      <li class="is-not"><span class="flow__dot" aria-hidden="true"></span><strong>Place and route</strong><span class="flow__state">Not done</span></li>
+      <li class="is-not"><span class="flow__dot" aria-hidden="true"></span><strong>Mock tape-out</strong><span class="flow__state">Not done</span></li>
+    </ol>
+
+    <!-- The interactive moment -->
+    <div class="jtag" id="jtag">
+      <div class="jtag__intro">
+        <h3 class="jtag__h">Try the idea</h3>
+        <p>A working 1149.1 TAP controller feeding seven parallel chains. Draw on the LEDs, then load your pattern, or clock it yourself one edge at a time.</p>
+      </div>
+
+      <div class="jtag__diagram">
+        <svg id="tap-svg" viewBox="0 0 484 584" role="img" aria-labelledby="tap-title">
+          <title id="tap-title">TAP controller state diagram. The current state is highlighted.</title>
+        </svg>
+      </div>
+
+      <div class="jtag__board">
+        <div class="leds" id="leds" role="group" aria-label="7 by 7 LED matrix, loaded as 7 parallel column chains. Each button sets one bit of the pattern to load."></div>
+        <div class="jtag__io" aria-hidden="true"><span>7 column chains</span><span>Rows enter at the top</span></div>
+        <div class="presets" role="group" aria-label="Preset patterns">
+          <span class="presets__l">Pattern</span>
+          <button type="button" data-preset="A">A</button>
+          <button type="button" data-preset="W">W</button>
+          <button type="button" data-preset="chip">Chip</button>
+          <button type="button" data-preset="wave">Clock</button>
+          <button type="button" data-preset="none">Blank</button>
+        </div>
+      </div>
+
+      <div class="jtag__panel">
+        <dl class="reg">
+          <div><dt>State</dt><dd id="r-state">Test-Logic-Reset</dd></div>
+          <div><dt>Instruction</dt><dd id="r-ir">1111 BYPASS</dd></div>
+          <div><dt>Data register</dt><dd id="r-dr">Bypass, 1 bit</dd></div>
+          <div><dt>Word</dt><dd id="r-word">not selected</dd></div>
+          <div><dt>Async FIFO</dt><dd id="r-fifo">0/4</dd></div>
+          <div><dt>TCK pulses</dt><dd id="r-n">0</dd></div>
+        </dl>
+        <div class="jtag__auto">
+          <button type="button" class="btn btn--go" id="b-load">Load pattern</button>
+          <button type="button" class="btn" id="b-reset">Reset TAP</button>
+          <button type="button" class="btn" id="b-clear">Power cycle</button>
+        </div>
+        <div class="jtag__manual">
+          <div class="tdi">
+            <span id="tdi-l">TDI</span>
+            <button type="button" class="sw" id="b-tdi" role="switch" aria-checked="false" aria-labelledby="tdi-l"><span></span></button>
+            <output id="tdi-v">0</output>
+          </div>
+          <button type="button" class="btn btn--clk" id="b-tms0">Clock with TMS&nbsp;0</button>
+          <button type="button" class="btn btn--clk" id="b-tms1">Clock with TMS&nbsp;1</button>
+        </div>
+        <p class="jtag__say" id="say" aria-live="polite">The TAP is in Test-Logic-Reset. Press Load pattern, or clock it by hand.</p>
+      </div>
+
+      <div class="jtag__wave">
+        <svg id="wave" role="img" aria-label="Waveforms for TCK, TMS, TDI, TDO and the gated prog_clk over the most recent clock pulses"></svg>
+      </div>
+
+      <p class="jtag__note cap">A browser model, not the project RTL. The state machine is the standard one, and the data path follows the chip: TDI fills a 7-bit word on TCK, the word crosses an async FIFO, and one gated prog_clk pulse shifts all 7 column chains at once. The 4-bit instruction register, the PROGRAM opcode, the FIFO depth, and the synchronizer delay are demo choices. On the chip the two clocks are independent; here they tick together.</p>
+      <noscript><p class="cap">The interactive TAP controller needs JavaScript. Everything else on this page works without it.</p></noscript>
+    </div>
+
+    <div class="led__res">
+      <figure class="m">
+        <figcaption>Synthesis</figcaption>
+        <p class="bignum">843<span> cells</span></p>
+        <div class="slack slack--led" role="img" aria-label="100 nanosecond clock period with about 39 nanoseconds of slack on the worst path, drawn to scale">
+          <span class="slack__path"></span><span class="slack__free"></span>
+        </div>
+        <p class="m__row"><span class="num">100 ns</span> clocks, tck and prog_clk</p>
+        <p class="m__row"><span class="num">39 ns</span> worst slack, approximately</p>
+      </figure>
+
+      <figure class="m m--gate">
+        <figcaption>A clock gate without a latch</figcaption>
+        <svg class="gate" viewBox="0 0 390 170" role="img" aria-label="Schematic: a falling-edge flip-flop samples the enable, and its output is ANDed with the clock to produce the gated clock.">
+          <!-- flop -->
+          <rect class="g-box" x="110" y="26" width="72" height="92"/>
+          <text class="g-t" x="122" y="52">D</text><text class="g-t" x="160" y="52">Q</text>
+          <path class="g-ln" d="M110 92l12 8-12 8"/>
+          <circle class="g-bub" cx="104" cy="100" r="5"/>
+          <!-- wires -->
+          <path class="g-w" d="M20 46H110"/>
+          <path class="g-w" d="M20 142H80V100H99"/>
+          <path class="g-w" d="M80 142H214V112H236"/>
+          <path class="g-w" d="M182 46H214V88H236"/>
+          <circle class="g-dot" cx="80" cy="142" r="3.2"/>
+          <!-- AND -->
+          <path class="g-box" d="M236 76h26a24 24 0 0 1 0 48h-26z"/>
+          <path class="g-w" d="M286 100H384"/>
+          <text class="g-l" x="20" y="38">enable</text>
+          <text class="g-l" x="20" y="134">clk</text>
+          <text class="g-l" x="296" y="90">gated clk</text>
+        </svg>
+        <p>The cell library has no latch. The gate is a falling-edge flop plus an AND gate.</p>
+      </figure>
+
+      <div class="m m--note">
+        <h3 class="h3">What is mine</h3>
+        <p>The design, the RTL, and the testbench. The flow scripts started from the course template.</p>
+        <p class="m__warn"><span class="status status--not">Not done</span> There is no layout yet. Place and route and the mock tape-out are still ahead.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PROJECT 4: GFLIPFLOPS -->
+<section class="proj gff" id="gflipflops" aria-labelledby="gff-h">
+  <div class="wrap">
+    <div class="gff__head">
+      <h2 class="gff__title" id="gff-h">GFlipFlops</h2>
+      <p class="gff__sub">A custom 16-bit processor and hardware system on FPGA. GFlipFlops was also our team name.</p>
+    </div>
+
+    <div class="gff__split">
+      <div class="gff__text">
+        <p class="lead">A semester-long team project to design a working 16-bit CPU from the ground up and build a hardware system around it. The processor implements a custom CR16-like instruction set, runs programs out of block RAM, drives a VGA display, and plays audio through the board's codec.</p>
+        <dl class="tb">
+          <div><dt>Context</dt><dd>ECE 3710 Computer Design Lab, team of 4</dd></div>
+          <div><dt>Tools</dt><dd>Verilog, Intel Quartus</dd></div>
+          <div><dt>Board</dt><dd>DE10-Standard, Cyclone V</dd></div>
+          <div><dt>Repo</dt><dd><a class="link" href="https://github.com/adamhw27/GFlipFlops" rel="noopener">github.com/adamhw27/GFlipFlops</a></dd></div>
+        </dl>
+      </div>
+
+      <figure class="crt">
+        <div class="crt__screen" aria-hidden="true">
+          <div class="beat">
+            <div class="beat__arrow">
+              <svg viewBox="0 0 9 9" shape-rendering="crispEdges"><path d="M3 0h3v4h2v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4h2z"/></svg>
+            </div>
+            <div class="beat__row">
+              <span style="--b:0"></span><span style="--b:1"></span><span style="--b:2"></span><span style="--b:3"></span>
+              <span style="--b:4"></span><span style="--b:5"></span><span style="--b:6"></span><span style="--b:7"></span>
+            </div>
+          </div>
+        </div>
+        <figcaption class="cap">A sketch of the final demo's idea: an arrow stepping across beat markers in time. Not a capture of the real output.</figcaption>
+      </figure>
+    </div>
+
+    <h3 class="h3">What I owned</h3>
+    <div class="own">
+      <article class="own__i own__i--full">
+        <h4>The VGA graphics module, all of it</h4>
+        <p>I designed and built the full VGA pipeline: the controller and the glyph/tile renderer that draws the on-screen graphics in sync with system state. It produced everything visible in the final demo, an audio-driven beat visualizer.</p>
+      </article>
+      <article class="own__i own__i--part">
+        <h4>Control FSM: branches, jumps, memory</h4>
+        <p>I implemented the control logic for conditional branches, jumps, and load/store operations. It is the decode-and-sequence logic that turns those opcodes into the right datapath control signals each cycle.</p>
+      </article>
+      <article class="own__i own__i--part">
+        <h4>Datapath and register file, in part</h4>
+        <p>I owned part of the CPU datapath and some of the register file, alongside the rest of the team.</p>
+      </article>
+      <article class="own__i own__i--part">
+        <h4>ALU verification</h4>
+        <p>I wrote the testbenches that validated the ALU across its operations. They caught datapath bugs in simulation before hardware bring-up.</p>
+      </article>
+    </div>
+
+    <figure class="fp-fig">
+      <div class="fp" role="img" aria-label="Block diagram of the system. The VGA pipeline was mine. The branch, jump and memory logic in the control FSM, the ALU testbenches, part of the datapath and some of the register file were mine. The rest of the datapath and register file, and the audio driver, were built by the team. The PS/2 keyboard path was written but not integrated.">
+        <div class="fp__b fp__b--part" style="grid-area:ctl"><strong>Control FSM</strong><span>Branch, jump, load/store: mine</span></div>
+        <div class="fp__b fp__b--part" style="grid-area:alu"><strong>ALU</strong><span>Testbenches: mine</span></div>
+        <div class="fp__b fp__b--part" style="grid-area:reg"><strong>Register file</strong><span>Some of it: mine</span></div>
+        <div class="fp__b fp__b--part" style="grid-area:dp"><strong>Datapath</strong><span>Part of it: mine</span></div>
+        <div class="fp__b" style="grid-area:ram"><strong>Block RAM</strong><span>Programs run from here</span></div>
+        <div class="fp__b fp__b--mine" style="grid-area:vga"><strong>VGA controller and glyph/tile renderer</strong><span>Mine</span></div>
+        <div class="fp__b" style="grid-area:aud"><strong>Audio codec driver</strong><span>I²C and I²S</span></div>
+        <div class="fp__b fp__b--off" style="grid-area:ps2"><strong>PS/2 keyboard path</strong><span>In the RTL, not integrated</span></div>
+        <div class="fp__b" style="grid-area:btn"><strong>Push buttons</strong><span>Demo input</span></div>
+      </div>
+      <figcaption class="fp__legend">
+        <span class="key key--mine">Mine</span>
+        <span class="key key--part">Mine in part</span>
+        <span class="key key--team">Team</span>
+        <span class="key key--off">Not integrated</span>
+        <span class="fp__scale">Block diagram. Areas are not to scale.</span>
+      </figcaption>
+    </figure>
+
+    <div class="gff__notes">
+      <div>
+        <h3 class="h3">The team's work</h3>
+        <p>The CPU datapath and register file, a two-pass Python assembler with pseudo-instruction and label support, and an I²C/I²S audio-codec driver were built collaboratively. My work sat on the control path, the whole display path, and parts of the datapath and register file.</p>
+      </div>
+      <div>
+        <h3 class="h3">What did not make it</h3>
+        <p>The team designed a PS/2 keyboard input path and wrote it into the RTL to drive the on-screen cursor. We could not integrate it end to end, so the final demo used push-button control.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ TEACHING -->
+<section class="teach" id="teaching" aria-labelledby="teach-h">
+  <div class="wrap">
+    <h2 class="vh" id="teach-h">Teaching</h2>
+    <div class="teach__marks" role="img" aria-label="Five courses. Three were lab sections.">
+      <span class="is-lab"></span><span class="is-lab"></span><span class="is-lab"></span><span></span><span></span>
+    </div>
+    <p class="teach__big">I have been a teaching assistant for five courses. Three were lab sections. One was the ECE Junior Seminar.</p>
+    <p class="teach__key"><span class="key key--lab">Lab section</span><span class="key key--team">Course</span></p>
+    <!-- TODO(adam): course names and semesters. CONTENT.md names only the ECE Junior Seminar. -->
+  </div>
+</section>
+
+<!-- ============================================================ TOOLBOX -->
+<section class="tools" id="toolbox" aria-labelledby="tools-h">
+  <div class="wrap">
+    <h2 class="tools__title" id="tools-h">Toolbox</h2>
+    <p class="tools__sub">Everything here was used on a project above.</p>
+    <div class="stack">
+      <div class="stack__l" style="--k:0">
+        <h3>Languages</h3>
+        <p>SystemVerilog, Verilog, bare-metal C, Python</p>
+      </div>
+      <div class="stack__l" style="--k:1">
+        <h3>Built in RTL</h3>
+        <p>IEEE 1149.1 TAP, scan-chain configuration, CDC FIFO, gated clocks, connected-component labelling, control FSM, VGA pipeline</p>
+      </div>
+      <div class="stack__l" style="--k:2">
+        <h3>Verification</h3>
+        <p>Verilator, Questa/ModelSim, self-checking testbenches, mutation testing, Python golden models, gate-level simulation with SDF</p>
+      </div>
+      <div class="stack__l" style="--k:3">
+        <h3>Synthesis</h3>
+        <p>Synopsys DC, Cadence Genus</p>
+      </div>
+      <div class="stack__l" style="--k:4">
+        <h3>FPGA flows</h3>
+        <p>Vivado/Vitis, Intel Quartus, OpenFPGA</p>
+      </div>
+      <div class="stack__l stack__l--sub" style="--k:5">
+        <h3>Boards</h3>
+        <p>Digilent Genesys ZU (Zynq UltraScale+), DE10-Standard (Cyclone V). Planned: Trenz Zynq UltraScale+</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ CONTACT -->
+<section class="contact" id="contact" aria-labelledby="contact-h">
+  <div class="wrap">
+    <h2 class="contact__h" id="contact-h">Get in touch.</h2>
+    <a class="contact__mail" href="mailto:adamhwelsh04@gmail.com">adamhwelsh04<wbr>@gmail.com</a>
+    <ul class="pads pads--lg">
+      <li><a class="pad" href="https://github.com/adamhw27" rel="me noopener">GitHub</a></li>
+      <li><a class="pad" href="https://www.linkedin.com/in/adam-welsh-39489a329/" rel="me noopener">LinkedIn</a></li>
+      <li><a class="pad" href="assets/Resume_AdamWelsh.pdf">Résumé, PDF</a></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <svg class="foot__die" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <rect x="2" y="2" width="44" height="44" rx="2"/>
+      <path class="foot__pads" d="M10 6H38M42 10V38M38 42H10M6 38V10"/>
+      <rect class="foot__core" x="13" y="13" width="22" height="22"/>
+    </svg>
+    <p>Adam Welsh. Salt Lake City, Utah.</p>
+    <p class="foot__col">Set in Fraunces, Instrument Sans and Martian Mono. Hand-written HTML, CSS and JavaScript. No trackers.</p>
+    <a class="link" href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script src="js/tap-model.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>
