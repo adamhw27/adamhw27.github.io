@@ -57,7 +57,8 @@
 
 <header class="nav" id="nav">
   <a class="nav__name" href="#top">Adam Welsh</a>
-  <nav class="nav__links" aria-label="Sections">
+  <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav-links"><span class="menu__bars" aria-hidden="true"></span>Menu</button>
+  <nav class="nav__links" id="nav-links" aria-label="Sections">
     <a href="#experience">Experience</a>
     <a href="#orbital">Projects</a>
     <a href="#teaching">Teaching</a>
@@ -287,6 +288,7 @@
   <figure class="frame">
     <div class="frame__screen">
       <canvas id="sky" aria-hidden="true"></canvas>
+      <button class="sky__play" id="sky-play" type="button" aria-pressed="false">Pause</button>
       <span class="frame__corner frame__corner--tl" aria-hidden="true"></span><span class="frame__corner frame__corner--tr" aria-hidden="true"></span>
       <span class="frame__corner frame__corner--bl" aria-hidden="true"></span><span class="frame__corner frame__corner--br" aria-hidden="true"></span>
     </div>
@@ -558,8 +560,8 @@
             <button type="button" class="sw" id="b-tdi" role="switch" aria-checked="false" aria-labelledby="tdi-l"><span></span></button>
             <output id="tdi-v">0</output>
           </div>
-          <button type="button" class="btn btn--clk" id="b-tms0">Clock with TMS&nbsp;0</button>
-          <button type="button" class="btn btn--clk" id="b-tms1">Clock with TMS&nbsp;1</button>
+          <button type="button" class="btn btn--clk" id="b-tms0" aria-describedby="n-tms0">Clock, TMS&nbsp;0<span class="btn__next" id="n-tms0"></span></button>
+          <button type="button" class="btn btn--clk" id="b-tms1" aria-describedby="n-tms1">Clock, TMS&nbsp;1<span class="btn__next" id="n-tms1"></span></button>
         </div>
         <p class="jtag__say" id="say" aria-live="polite">The TAP is in Test-Logic-Reset. Press Load pattern, or clock it by hand.</p>
       </div>

@@ -37,7 +37,15 @@
   });
 
   /* -------------------------------------------------------------- nav */
-  var nav = $('#nav'), lastY = 0;
+  var nav = $('#nav'), lastY = 0, menuBtn = $('#menu');
+  function setMenu(open) {
+    nav.classList.toggle('is-open', open);
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  menuBtn.addEventListener('click', function () { setMenu(!nav.classList.contains('is-open')); });
+  $$('#nav-links a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); menuBtn.focus(); } });
+  document.addEventListener('click', function (e) { if (nav.classList.contains('is-open') && !nav.contains(e.target)) setMenu(false); });
   var navLinks = $$('.nav__links a');
   var sections = navLinks.map(function (a) { return $(a.getAttribute('href')); });
 
@@ -53,7 +61,7 @@
     ticking = false;
     var y = window.scrollY;
     nav.classList.toggle('is-stuck', y > 40);
-    nav.classList.toggle('is-hidden', y > 600 && y > lastY + 4);
+    nav.classList.toggle('is-hidden', y > 600 && y > lastY + 4 && !nav.classList.contains('is-open'));
     if (y < lastY - 4 || y < 600) nav.classList.remove('is-hidden');
     lastY = y;
 
@@ -90,6 +98,7 @@
     var x = c.getContext('2d');
     var W = 0, H = 0, dpr = 1, running = false, visible = false, raf = 0, t0 = 0;
     var CYCLE = 4200, SWEEP = 3300;
+    var playBtn = $('#sky-play'), paused = reduce.matches, phase = SWEEP * .62;
     var stars = [], objs = [];
     var rnd = (function (s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })(42);
 
@@ -113,7 +122,7 @@
       W = Math.max(1, r.width); H = Math.max(1, r.height);
       c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
       x.setTransform(dpr, 0, 0, dpr, 0, 0);
-      seed(); draw(reduce.matches ? SWEEP * .62 : 0, 0);
+      seed(); draw(running ? 0 : phase, 0);
     }
 
     var CELL = 5;
@@ -170,7 +179,9 @@
           x.stroke();
           x.fillStyle = '#F2EBD9';
           var lab = 'L' + b.id + '  ' + Math.round(b.x / W * 1920) + ',' + Math.round(b.y / H * 1080);
-          x.fillText(lab, b.x + R + 10, b.y - R + 2);
+          var lw = x.measureText(lab).width;
+          if (b.x + R + 10 + lw > W - 8) { x.textAlign = 'right'; x.fillText(lab, b.x - R - 10, b.y - R + 2); x.textAlign = 'left'; }
+          else x.fillText(lab, b.x + R + 10, b.y - R + 2);
         } else if (b.y - R < line) {
           x.strokeStyle = 'rgba(134,216,232,.8)'; x.setLineDash([3, 3]);
           x.strokeRect(b.x - R, b.y - R, R * 2, line - (b.y - R));
@@ -206,11 +217,19 @@
       if (!running) return;
       if (!t0) t0 = t;
       var dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
-      draw((t - t0) % CYCLE, dt);
+      phase = (t - t0) % CYCLE;
+      draw(phase, dt);
       raf = requestAnimationFrame(loop);
     }
-    function start() { if (running || reduce.matches || !visible || document.hidden) return; running = true; last = 0; raf = requestAnimationFrame(loop); }
+    function start() { if (running || paused || !visible || document.hidden) return; running = true; last = 0; t0 = 0; raf = requestAnimationFrame(function (t) { t0 = t - phase; loop(t); }); }
     function stop() { running = false; cancelAnimationFrame(raf); }
+    function syncBtn() {
+      playBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      playBtn.textContent = paused ? 'Play' : 'Pause';
+      playBtn.setAttribute('aria-label', paused ? 'Play the star field animation' : 'Pause the star field animation');
+    }
+    playBtn.addEventListener('click', function () { paused = !paused; syncBtn(); paused ? stop() : start(); });
+    syncBtn();
     new IntersectionObserver(function (es) { visible = es[0].isIntersecting; visible ? start() : stop(); }, { rootMargin: '100px' }).observe(c);
     document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
     var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(size, 120); });
@@ -284,7 +303,7 @@
     var grid = $('#leds'), btns = [];
     var cp = el('svg', { 'class': 'chainpath', 'aria-hidden': 'true' }, grid);
     var cpath = el('path', {}, cp);
-    var rWord = $('#r-word'), rFifo = $('#r-fifo');
+    var rWord = $('#r-word'), rFifo = $('#r-fifo'), n0 = $('#n-tms0'), n1 = $('#n-tms1');
     for (var i = 0; i < 49; i++) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'led-b';
@@ -381,6 +400,8 @@
         btns[k].classList.toggle('is-head', !!headK && k < 7);
       }
       rState.textContent = Tap.STATES[s];
+      n0.textContent = '\u2192 ' + Tap.STATES[Tap.NEXT[s][0]];
+      n1.textContent = '\u2192 ' + Tap.STATES[Tap.NEXT[s][1]];
       rIr.textContent = (s === 'SHIR' || s === 'E1IR' || s === 'PIR' || s === 'E2IR')
         ? bin(tap.ir) + ' ' + Tap.irName(tap.ir) + ' (shifting ' + bin(tap.irShift) + ')'
         : bin(tap.ir) + ' ' + Tap.irName(tap.ir);
@@ -457,14 +478,10 @@
       dr: 'Shifting 49 bits as 7 words. Each finished word crosses the FIFO, then one gated prog_clk pulse shifts all 7 columns at once.',
       drain: 'Waiting for the last word to cross the FIFO.'
     };
-    var DELAY = { reset: 120, idle: 140, toIR: 150, ir: 170, update: 160, toDR: 150, dr: 55, drain: 140 };
+    var DELAY = { reset: 70, idle: 80, toIR: 80, ir: 110, update: 100, toDR: 80, dr: 55, drain: 110 };
     function run(seq, done) {
       stopRun(); setBusy(true);
       var i = 0, lastPh = '';
-      if (reduce.matches) {
-        seq.forEach(function (s) { pulse(s.tms, s.tdi, s.phase === 'dr' || s.phase === 'ir' ? 'sh' : ''); });
-        setBusy(false); done(); return;
-      }
       (function step() {
         if (i >= seq.length) { busy = null; setBusy(false); done(); return; }
         var s = seq[i++];
@@ -474,7 +491,14 @@
       })();
     }
 
+    function showLeds() {
+      var r = grid.getBoundingClientRect(), navH = nav.getBoundingClientRect().bottom;
+      if (r.top < navH || r.bottom > window.innerHeight) {
+        window.scrollBy({ top: r.top - navH - 16, behavior: reduce.matches ? 'auto' : 'smooth' });
+      }
+    }
     $('#b-load').addEventListener('click', function () {
+      showLeds();
       var seq = Tap.loadSequence(target), start = tap.pulses, l0 = tap.loads;
       /* a few idle pulses so the last word can cross, if it has not already */
       for (var k = 0; k < Tap.SYNC + 1; k++) seq.push({ tms: 0, tdi: 0, phase: 'drain' });
