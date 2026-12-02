@@ -38,7 +38,7 @@
   if (m) m.setAttribute('content', t === 'light' ? '#F0E2A0' : '#0C2A31');
 })();
 </script>
-<link rel="stylesheet" href="css/styles.css?v=202612011803">
+<link rel="stylesheet" href="css/styles.css?v=202612021303">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -639,10 +639,13 @@
 
       <figure class="crt">
         <div class="crt__screen">
-          <div class="seq" id="seq" role="group" aria-label="Beat grid: 4 rows of 16 beats. Each button turns one beat on or off."></div>
-          <button class="seq__play" id="seq-play" type="button" aria-pressed="false">Pause</button>
+          <div class="seq" id="seq" role="group" aria-label="Beat grid: kick, snare, hi-hat and clap, 16 beats each. Each square turns one beat on or off."></div>
+          <div class="seq__ctl">
+            <button class="seq__play" id="seq-play" type="button" aria-pressed="false">Pause</button>
+            <button class="seq__snd" id="seq-snd" type="button" aria-pressed="false">Sound off</button>
+          </div>
         </div>
-        <figcaption class="cap">A sketch of the final demo's idea: four rows of 16 beats you can switch on or off, with an arrow stepping across in time. Tap a square to try it. Not a capture of the real output.</figcaption>
+        <figcaption class="cap">A sketch of the final demo's idea: four rows of 16 beats you can switch on or off, with an arrow stepping across in time. Turn the sound on, tap squares to change the pattern, or tap an instrument to hear it. Not a capture of the real output.</figcaption>
       </figure>
     </div>
 
@@ -780,7 +783,7 @@
   </div>
 </footer>
 
-<script src="js/tap-model.js?v=202612011803" defer></script>
-<script src="js/main.js?v=202612011803" defer></script>
+<script src="js/tap-model.js?v=202612021303" defer></script>
+<script src="js/main.js?v=202612021303" defer></script>
 </body>
 </html>

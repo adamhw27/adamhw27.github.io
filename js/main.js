@@ -247,40 +247,138 @@
 
   /* ====================================================== BEAT GRID */
   (function seq() {
-    var root = $('#seq'), btn = $('#seq-play'); if (!root) return;
-    /* 4 rows x 16 beats, a simple starting groove */
-    var PAT = ['x...x...x...x...', '....x.......x...', 'x.x.x.x.x.x.x.x.', '..x....x..x...x.'];
-    /* one arrow slot per column, so the arrow sits exactly over its beat */
+    var root = $('#seq'), playBtn = $('#seq-play'), sndBtn = $('#seq-snd'); if (!root) return;
+
+    /* 9x9 pixel icons, one per instrument */
+    var INS = [
+      { name: 'Kick', pat: 'x...x...x...x...', icon: 'M3 1h3v1h1v1h1v3H7v1H6v1H3V7H2V6H1V3h1V2h1zM4 4v1h1V4z' },
+      { name: 'Snare', pat: '....x.......x...', icon: 'M1 0h1v1h1v1H2V1H1zM8 0v1H7v1H6V1h1V0zM1 3h7v1H1zM1 4h1v3h5V4h1v4H1z' },
+      { name: 'Hi-hat', pat: 'x.x.x.x.x.x.x.x.', icon: 'M1 1h7v1H1zM2 3h5v1H2zM4 2h1v7H4zM2 8h5v1H2z' },
+      { name: 'Clap', pat: '..x....x..x...x.', icon: 'M2 2h1v4h1V1h1v5h1V2h1v5H6v1H5v1H3V8H2zM0 0h1v1H0zM8 0h1v1H8zM0 3h1v1H0zM8 3h1v1H8z' }
+    ];
+    var STEPS = 16, MS = 125; /* sixteenth notes at 120 BPM */
+
+    function svg(d) { return '<svg viewBox="0 0 9 9" aria-hidden="true"><path d="' + d + '"/></svg>'; }
+
+    /* arrow row: a spacer over the icons, then one slot per beat */
+    var gap = document.createElement('span'); gap.className = 'seq__gap'; root.appendChild(gap);
     var arrows = [];
-    for (var a = 0; a < 16; a++) {
+    for (var a = 0; a < STEPS; a++) {
       var sl = document.createElement('span'); sl.className = 'seq__arrow'; sl.setAttribute('aria-hidden', 'true');
-      sl.innerHTML = '<svg viewBox="0 0 9 9" shape-rendering="crispEdges"><path d="M3 0h3v4h2v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4h2z"/></svg>';
+      sl.innerHTML = svg('M3 0h3v4h2v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4h2z');
       root.appendChild(sl); arrows.push(sl);
     }
-    var cells = [];
-    for (var r = 0; r < 4; r++) for (var c = 0; c < 16; c++) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'seq__c'; b.dataset.c = c;
-      b.setAttribute('aria-label', 'Row ' + (r + 1) + ', beat ' + (c + 1));
-      b.setAttribute('aria-pressed', PAT[r][c] === 'x' ? 'true' : 'false');
-      root.appendChild(b); cells.push(b);
+    var cells = [], insBtns = [];
+    INS.forEach(function (ins, r) {
+      var ib = document.createElement('button');
+      ib.type = 'button'; ib.className = 'seq__ins'; ib.dataset.r = r;
+      ib.setAttribute('aria-label', ins.name + ': play once');
+      ib.innerHTML = svg(ins.icon);
+      root.appendChild(ib); insBtns.push(ib);
+      cells.push([]);
+      for (var c = 0; c < STEPS; c++) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'seq__c'; b.dataset.r = r; b.dataset.c = c;
+        b.setAttribute('aria-label', ins.name + ', beat ' + (c + 1));
+        b.setAttribute('aria-pressed', ins.pat[c] === 'x' ? 'true' : 'false');
+        root.appendChild(b); cells[r].push(b);
+      }
+    });
+
+    /* ---- sound: synthesized drums, no samples ---- */
+    var ctx = null, out = null, noise = null, soundOn = false;
+    function audio() {
+      if (ctx) return ctx;
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      ctx = new AC();
+      var comp = ctx.createDynamicsCompressor();
+      out = ctx.createGain(); out.gain.value = .55;
+      out.connect(comp); comp.connect(ctx.destination);
+      noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      var d = noise.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      return ctx;
     }
+    function env(g, t, peak, dur) {
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + .002);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    }
+    function burst(t, type, freq, q, peak, dur) {
+      var src = ctx.createBufferSource(); src.buffer = noise;
+      var f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; if (q) f.Q.value = q;
+      var g = ctx.createGain(); env(g, t, peak, dur);
+      src.connect(f); f.connect(g); g.connect(out);
+      src.start(t, Math.random() * .5); src.stop(t + dur + .02);
+    }
+    var VOICE = [
+      function kick(t) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .12);
+        env(g, t, 1, .32); o.connect(g); g.connect(out); o.start(t); o.stop(t + .35);
+      },
+      function snare(t) {
+        burst(t, 'highpass', 1200, 0, .55, .18);
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(190, t);
+        env(g, t, .35, .09); o.connect(g); g.connect(out); o.start(t); o.stop(t + .12);
+      },
+      function hat(t) { burst(t, 'highpass', 7500, 0, .22, .05); },
+      function clap(t) {
+        for (var k = 0; k < 3; k++) burst(t + k * .011, 'bandpass', 1500, 1.2, .5, .02);
+        burst(t + .033, 'bandpass', 1500, 1.2, .4, .16);
+      }
+    ];
+    function hit(r) {
+      insBtns[r].classList.add('is-hit');
+      setTimeout(function () { insBtns[r].classList.remove('is-hit'); }, 110);
+      if (soundOn && ctx) VOICE[r](ctx.currentTime + .005);
+    }
+
+    /* ---- sequencer ---- */
+    var step = -1, timer = null, visible = false, paused = false;
+    function show() {
+      for (var a = 0; a < STEPS; a++) arrows[a].classList.toggle('is-now', a === step);
+      for (var r = 0; r < INS.length; r++) for (var c = 0; c < STEPS; c++) cells[r][c].classList.toggle('is-now', c === step);
+    }
+    function tick() {
+      step = (step + 1) % STEPS; show();
+      for (var r = 0; r < INS.length; r++) if (cells[r][step].getAttribute('aria-pressed') === 'true') hit(r);
+    }
+    function start() { if (timer || paused || !visible || document.hidden) return; timer = setInterval(tick, MS); }
+    function stop() { clearInterval(timer); timer = null; }
+
     root.addEventListener('click', function (e) {
+      var ib = e.target.closest('.seq__ins');
+      if (ib) {
+        if (!soundOn) setSound(true);
+        hit(+ib.dataset.r); return;
+      }
       var b = e.target.closest('.seq__c'); if (!b) return;
       b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
     });
-    var step = 0, timer = null, visible = false, paused = false;
-    function show() {
-      for (var a = 0; a < 16; a++) arrows[a].classList.toggle('is-now', a === step);
-      for (var i = 0; i < cells.length; i++) cells[i].classList.toggle('is-now', +cells[i].dataset.c === step);
+
+    function setSound(on) {
+      if (on && !audio()) return;
+      soundOn = on;
+      if (on && ctx.state !== 'running') ctx.resume();
+      sndBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      sndBtn.textContent = on ? 'Sound on' : 'Sound off';
+      sndBtn.setAttribute('aria-label', on ? 'Turn the beat grid sound off' : 'Turn the beat grid sound on');
     }
-    function tick() { step = (step + 1) % 16; show(); }
-    function start() { if (timer || paused || !visible || document.hidden) return; timer = setInterval(tick, 180); }
-    function stop() { clearInterval(timer); timer = null; }
-    function sync() { btn.setAttribute('aria-pressed', paused ? 'true' : 'false'); btn.textContent = paused ? 'Play' : 'Pause'; btn.setAttribute('aria-label', paused ? 'Play the beat grid' : 'Pause the beat grid'); }
-    btn.addEventListener('click', function () { paused = !paused; sync(); paused ? stop() : start(); });
+    sndBtn.addEventListener('click', function () { setSound(!soundOn); });
+
+    function sync() {
+      playBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      playBtn.textContent = paused ? 'Play' : 'Pause';
+      playBtn.setAttribute('aria-label', paused ? 'Play the beat grid' : 'Pause the beat grid');
+    }
+    playBtn.addEventListener('click', function () { paused = !paused; sync(); paused ? stop() : start(); });
+
     new IntersectionObserver(function (es) { visible = es[0].isIntersecting; visible ? start() : stop(); }).observe(root);
-    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { stop(); if (ctx && ctx.state === 'running') ctx.suspend(); }
+      else { if (soundOn && ctx) ctx.resume(); start(); }
+    });
     sync(); show();
   })();
 
